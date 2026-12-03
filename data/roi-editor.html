@@ -1,0 +1,18 @@
+<section class="roi-tools">
+  <div class="stage"><canvas id="frame" aria-label="路口首幀與區域描點畫布"></canvas></div>
+  <div class="tools">
+  <label>修正範圍
+    <select id="tool">
+      <option value="box_seed">自動找待轉框 · 點框內一次</option>
+      <option value="lane_seed">自動找直行車道 · 點車道中央一次</option>
+      <option value="remove_waiting">移除一個待轉框 · 點框內一次</option>
+      <option value="box">手動畫待轉框 · 沿邊界點四角</option>
+      <option value="lane">手動畫直行車道 · 近端左、近端右、遠端右、遠端左</option>
+      <option value="buffer">手動畫緩衝區 · 沿邊界點四角</option>
+    </select>
+  </label>
+  <button id="undo" type="button">復原描點</button>
+  <button id="submit" type="button" disabled>套用描點</button>
+  <p id="hint" role="status"></p>
+  </div>
+</section>

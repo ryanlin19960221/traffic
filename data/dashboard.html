@@ -1,0 +1,55 @@
+<style>
+:root{--ink:#132c39;--sea:#006c63;--line:#d8e3e7}
+[data-testid="stAppViewContainer"]{background:#f3f7f8;color:var(--ink)}
+[data-testid="stHeader"]{background:transparent;height:0}
+[data-testid="stToolbar"]{display:none}
+[data-testid="stMainBlockContainer"]{max-width:1560px;padding:16px clamp(16px,3.3vw,56px) 12px}
+[data-testid="stVerticalBlock"]{gap:.65rem}
+.brand{display:flex;align-items:center;gap:13px;font-size:22px;font-weight:750;letter-spacing:.06em;color:var(--ink);height:43px}
+.signal{display:flex;gap:5px;background:#112e3c;padding:10px 9px;border-radius:11px}
+.signal i{width:9px;height:9px;border-radius:50%;background:#ff7467}
+.signal i:nth-child(2){background:#ffca57}.signal i:last-child{background:#39d7a0}
+[data-baseweb="tab-list"]{gap:12px;border-bottom:1px solid var(--line)}
+button[role="tab"]{padding:0 14px;height:40px;color:#536673}
+button[role="tab"] p{font-size:15px;font-weight:650}
+button[role="tab"][aria-selected="true"]{color:var(--sea)!important;background:#deefeb;border-radius:9px 9px 0 0}
+[data-baseweb="tab-highlight"]{background:var(--sea)!important}
+[data-baseweb="tab-panel"]{padding-top:12px}
+[data-testid="stHeading"] h3{font-size:19px;letter-spacing:.02em;padding:0;margin:0}
+[data-testid="stVerticalBlockBorderWrapper"]{border-color:var(--line)}
+.st-key-analysis_card,.st-key-replay_card{background:#fff;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 6px 20px #16334408}
+[data-testid="stCaptionContainer"] p{color:#485f69;line-height:1.5}
+button[data-testid$="-primary"]{background:var(--sea)!important;border-color:var(--sea)!important;color:white!important;min-height:42px}
+button[data-testid$="-primary"]:hover{background:#00544f!important}
+[data-testid="stSelectbox"] [data-baseweb="select"]>div{background:white;color:var(--ink);border:1px solid #c4d3d8;border-radius:10px}
+.panel-title{font-size:19px;font-weight:700;line-height:1.5;padding-bottom:3px}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.counts>div{padding:13px 14px;background:#edf8f3;border-radius:12px;color:#235a47;font-size:14px}
+.counts>div+div{background:#eaf3fd;color:#244f7e}
+.counts strong{display:block;font:650 32px/1.3 system-ui;font-variant-numeric:tabular-nums}
+.counts small{font-size:14px;font-weight:500}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;color:#354d59;padding:6px 0}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;background:#19aa75;border-radius:3px;margin-right:7px}
+.legend span:nth-child(2):before{background:#368de2}.legend span:nth-child(3):before{background:#ec9b23}.legend span:last-child:before{background:#b166d2}
+.welcome{display:flex;align-items:flex-end;min-height:clamp(215px,calc(100dvh - 235px),630px);padding:clamp(22px,4vw,62px);border-radius:18px;background:linear-gradient(0deg,#081f2af5,transparent 83%),url(data:image/jpeg;base64,COVER_IMAGE) center/cover}
+.welcome h2{color:white;font-size:clamp(26px,3vw,42px);padding:0;margin:0 0 8px}
+.welcome p{color:#e3f5f6;margin:0;line-height:1.65}
+video{display:block;width:100%;max-height:max(205px,calc(100dvh - 275px));background:#101e29;border-radius:14px}
+[data-testid="stImage"] img{max-height:max(210px,calc(100dvh - 285px));object-fit:contain}
+@media(max-height:780px){[data-testid="stMainBlockContainer"]{padding-top:8px}.brand{height:33px;font-size:20px}.counts>div{padding:8px 12px}.counts strong{font-size:26px}[data-testid="stVerticalBlock"]{gap:.45rem}}
+@media(max-width:700px){
+[data-testid="stMainBlockContainer"]{padding:10px 12px}
+.brand{font-size:19px;height:34px}
+[data-baseweb="tab-list"]{gap:2px}button[role="tab"]{padding:0 10px;height:34px}
+[data-testid="stVerticalBlock"]{gap:.4rem}
+.welcome{min-height:43dvh}
+.counts>div{display:flex;align-items:center;justify-content:space-between;padding:6px 10px}
+.counts strong{font-size:21px}
+.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;padding:0}
+video{max-height:31dvh}
+.panel-title{display:none}
+[data-testid="stButtonGroup"] button{padding-inline:9px;min-width:0}
+}
+@media(prefers-color-scheme:dark){[data-testid="stAppViewContainer"]{background:#13252d;color:#e8f4f4}.brand,.legend,[data-testid="stCaptionContainer"] p{color:#dce9eb}.st-key-analysis_card,.st-key-replay_card{background:#1e333c}button[role="tab"]{color:#c4dadf}}
+</style>
+<header class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span>智慧路口評估</header>

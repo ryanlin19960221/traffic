@@ -1,0 +1,42 @@
+[
+  {
+    "id": "R191",
+    "title": "設置規則第 191 條｜機慢車左（右）轉待轉區線",
+    "type": "法規",
+    "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040014&flno=191",
+    "summary": "待轉區應注意與停止線、行穿線及橫交道路邊緣的配置。丁字路口符合條件時，可評估設槽化線及搭配待轉機慢車綠燈早開。",
+    "tags": "溢流 待轉區 機車 二段式 早開 號誌 行人 緩衝"
+  },
+  {
+    "id": "R174",
+    "title": "設置規則第 174 條｜車種專用車道標線",
+    "type": "法規",
+    "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040014&flno=174",
+    "summary": "規定供特定車種使用的專用道標線、分隔與允許進出時的線型。",
+    "tags": "專用道 公車 機車 自行車 車道配置 車道瘦身"
+  },
+  {
+    "id": "R185",
+    "title": "設置規則第 185 條｜枕木紋行人穿越道線",
+    "type": "法規",
+    "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040014&flno=185",
+    "summary": "規定枕木紋行穿線的尺寸與路口位置，應考量人行道的銜接。",
+    "tags": "行穿線 行人 路口 行人庇護島"
+  },
+  {
+    "id": "S99",
+    "title": "道路交通安全規則第 99 條｜機車行駛及轉彎",
+    "type": "法規",
+    "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040013&flno=99",
+    "summary": "機車轉彎應依標誌或標線，並留意無標誌標線時的各項轉彎規定。",
+    "tags": "兩段式左轉 待轉區 偏心左轉 車向分流"
+  },
+  {
+    "id": "G1",
+    "title": "國土管理署｜都市人本交通規劃設計手冊（簡明版）",
+    "type": "設計參考",
+    "url": "https://myway.nlma.gov.tw/upload/sd/%E9%83%BD%E5%B8%82%E4%BA%BA%E6%9C%AC%E4%BA%A4%E9%80%9A%E8%A6%8F%E5%8A%83%E8%A8%AD%E8%A8%88%E6%89%8B%E5%86%8A%EF%BC%88%E7%B0%A1%E6%98%8E%E7%89%88%EF%BC%89-1.pdf",
+    "summary": "從人本交通需求評估道路空間與步行環境，供斷面重配及行人設施初步研議。",
+    "tags": "人本 行人 路口 行人庇護島 車道瘦身 偏心左轉 公車轉彎"
+  }
+]
