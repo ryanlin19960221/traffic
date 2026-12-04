@@ -1,3 +1,4 @@
+from html import escape
 import base64
 import os
 from uuid import uuid4
@@ -13,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from intersection.geometry import Site, box_scale
-from intersection.legal import local_llm, make_assessment, retrieve
+from intersection.legal import local_llm, make_assessment, result_advice, retrieve
 from intersection.roi_detection import automatic_regions, find_boxes, locate_box, locate_lane, read_markings, registered_scene, turn_markings, waiting_boxes, sample_road, regions_from_lane, dashed_boundaries, adjacent_dashed_lane
 from intersection.storage import FIELD_LABELS, LABELS, Runs, csv_bytes, dump, readable, report_markdown
 from intersection.replay import straight_lanes
@@ -276,16 +277,13 @@ def video_panel(store):
                     progress.progress(min(t / seconds, 1.0), text=f"已分析至 {t:.1f} 秒")
                     output.image(frame, caption="YOLO11 · ByteTrack 即時預覽")
 
-                replay = ROOT / "runtime" / f"replay_{uuid4().hex}.mp4"
+                replay = Path(folder) / "replay.mp4"
                 result = analyze_video(path, False, config, seconds, update, weights=str(ROOT / "yolo11n.pt"), replay_path=replay,
                                        cached_records=work["cached_records"] if work["fixed"] and (seconds<=10 or work["full_records"]) else None)
+                replay_bytes = replay.read_bytes()
             result["filename"] = name
             progress.progress(1.0, text=result["metadata"]["termination"])
-            try:
-                st.session_state.run_id = store.save(result)
-            except Exception:
-                replay.unlink(missing_ok=True)
-                raise
+            st.session_state.current_analysis = (result, uuid4().hex, replay_bytes)
             st.session_state.llm = {}
             st.session_state.show_latest = True
             st.rerun()
@@ -326,30 +324,31 @@ def bev_chart(result, frame, tracks, events_tab):
     return figure
 
 
-def results_panel(result, run_id):
+def results_panel(result, run_id, replay):
     mode = LABELS[result["mode"]]
     tracking = result["mode"] in ("pixel_tracking","scaled_tracking")
     scale = result.get("scale")
     views = ["回放"] if result.get("replay") else []
     views += ["追蹤明細"] if tracking else ["時序","鳥瞰","指標","事件","報告"]
+    summary = result.get("summary") or {"oi_pct": None}
+    advice = result_advice(result)
+    rows = "".join(f'<li>{escape(item["text"])}</li>' for item in advice)
+    with st.container(key="road_guidance"):
+        st.html('<section class="guidance"><strong>路口改善建議</strong>'
+                f'<ul>{rows}</ul></section>')
     view = st.segmented_control("結果內容",views,default=views[0],key=f"view_{run_id}",
                                 label_visibility="collapsed") or views[0]
     if note := result.get("review_note"):
         st.warning(note)
     if view=="回放":
         screen,details = st.columns([2.5,1],gap="medium")
-        replay = ROOT/"runtime"/Path(result["replay"]).name
         with screen:
-            if replay.is_file():
-                st.video(str(replay))
-            else:
-                st.warning("找不到這筆紀錄的回放檔。")
+            st.video(replay)
         with details,st.container(border=True,key="replay_card"):
             st.html('<div class="panel-title">辨識回放</div>')
             counts(len(result.get("waiting_boxes",[])),len(result.get("straight_lanes",[])))
             st.caption(mode)
-            if replay.is_file():
-                st.download_button("下載回放 MP4",replay.read_bytes(),"路口辨識回放.mp4","video/mp4",
+            st.download_button("下載回放 MP4",replay,"路口辨識回放.mp4","video/mp4",
                                    icon=":material/download:",width="stretch",type="primary")
             legend()
             with st.popover("標記與尺寸",width="stretch"):
@@ -373,7 +372,6 @@ def results_panel(result, run_id):
         paged_table(table,f"track_page_{run_id}")
         st.download_button("下載追蹤 CSV", table.to_csv(index=False).encode("utf-8-sig"), "tracking.csv", "text/csv")
         return
-    summary = result["summary"]
     frames = pd.DataFrame(result["frames"])
     events = pd.DataFrame(result["events"])
     if view=="指標":
@@ -450,17 +448,12 @@ def main():
     with source:
         video_panel(store)
     with results:
-        rows = [row for row in store.list() if row[2] in ("video_unvalidated","pixel_tracking","scaled_tracking","scaled_engineering") and row[3] == "MP4"]
-        if rows:
-            filenames = store.filenames()
-            labels = {i: f"#{i} · {filenames.get(i) or s} · {LABELS[m]} · {s} · {stamp[:10]} UTC" for i, stamp, m, s in rows}
-            options = list(labels)
-            selected = st.session_state.get("run_id", options[0])
-            run_id = st.selectbox("分析紀錄", options, index=options.index(selected) if selected in options else 0,
-                                  format_func=labels.get,label_visibility="collapsed", key=f"result_picker_{options[0]}")
-            results_panel(store.load(run_id), run_id)
+        current = st.session_state.get("current_analysis")
+        if current:
+            results_panel(*current)
+            st.caption("僅保留本次結果。重新整理或完成下一次分析前，請先下載所需檔案。")
         else:
-            st.info("完成 MP4 分析後，即可查看結果。")
+            st.info("完成影片分析後，結果會顯示在這裡。重新整理後會清空。")
     with laws:
         query = st.text_input("搜尋條文或設計指引", placeholder="例如：待轉區、行人穿越、機車專用道")
         if query.strip():

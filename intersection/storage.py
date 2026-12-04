@@ -100,8 +100,7 @@ def report_markdown(result, assessment):
     lines.extend(["", "TTC 與 PET 為替代安全指標。事件率為觀測時段換算，短樣本不可視為典型每小時水準。",
                   "", "## 改善建議", ""])
     for item in assessment["recommendations"]:
-        citations = " ".join(f"[{i}]" for i in item["sources"])
-        lines.append(f"- **{item['stage']}**　{item['text']} {citations}".rstrip())
+        lines.append(f"- {item['text']}")
     lines.extend(["", "## 來源", ""])
     for source in assessment["sources"]:
         lines.append(f"- [{source['id']}] [{source['title']}]({source['url']})　{source['type']}")

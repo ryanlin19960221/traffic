@@ -45,21 +45,59 @@ def retrieve(query, limit=4):
             if distance < 1.93]
 
 
-def recommendations(summary):
-    if summary["oi_pct"] is None:
-        return [dict(stage="補充資料", text="取得影片同期號誌時制，確認待轉機車放行時段後重新分析。", sources=[])]
-    if not (summary["confirmed_overflow_frames"] or summary["ttc_events"] or summary["pet_events"]):
-        return [dict(stage="持續觀測", text="擴大觀測時段，抽查待轉區邊界、停等軌跡與行穿線淨空。", sources=["R191", "R185"])]
-    return [
-        dict(stage="短期 · 檢查號誌", text="複核停等與放行時序。符合丁字路口條件時，可評估待轉機慢車綠燈早開，並檢查行人放行及清道時間。", sources=["R191", "R185"]),
-        dict(stage="中期 · 評估標線配置", text="量測道路斷面，評估車道重配與偏心左轉方案。確認大車轉彎包絡、尖峰流量及機車轉向規定，再選擇可行方案。", sources=["S99", "G1"]),
-        dict(stage="長期 · 評估行人設施", text="調查行人需求、過街距離與視距，評估庇護設施及轉角重整，並檢核待轉與直行動線。", sources=["R185", "G1"]),
-    ]
+def recommendations(summary, tracks=(), usage=(), metric_box=None):
+    items = []
+
+    def add(stage, text, sources):
+        items.append(dict(stage=stage, text=text, sources=sources))
+
+    overflow = summary.get("confirmed_overflow_frames")
+    peak, capacity = summary.get("peak_waiting_bikes"), summary.get("capacity")
+    full = bool(capacity and peak is not None and peak >= capacity)
+    target = metric_box or "分析範圍內的待轉框"
+    if overflow:
+        add("保留並調整", f"{target} 建議保留。優先沿不妨礙直行與轉彎的方向加寬，避免向路口中央延伸。若側向空間不足，改評估移位或調整放行時序。", ["R191","G1"])
+    elif full:
+        add("保留容量", f"{target} 暫不縮框。若入口排隊但框內仍有空位，先調整進入角度，讓機車能分散停放。", ["R191"])
+
+    groups = {}
+    for box in usage:
+        protected = (overflow or full) and (not metric_box or metric_box == box["box"])
+        if box["motor_crossings"] >= 2:
+            groups.setdefault("移位", []).append(box["box"])
+        if protected:
+            continue
+        if box["stopped"]:
+            groups.setdefault("保留", []).append(box["box"])
+        elif box["entered"]:
+            groups.setdefault("檢討", []).append(box["box"])
+        else:
+            groups.setdefault("暫留", []).append(box["box"])
+    actions = {
+        "移位": "優先比對汽車行駛軌跡，將重疊側的框線往安全側退移。若退移會壓縮停等空間，評估整框平移，避開大型車轉彎範圍。",
+        "保留": "優先保留待轉空間。即使評估開放直接左轉，也可保留待轉框，供不便切入內側的騎士使用。",
+        "檢討": "暫留待轉框。若尖離峰均少有待轉需求，且有合法、安全的直接左轉路徑，可先評估解除強制兩段式左轉。確認機車及慢車都不再需要分段通行後，再由主管機關評估撤框並同步調整標誌。",
+        "暫留": "暫不撤框或縮框，先確認框位與實際待轉方向相符，避免將短片中未拍到的需求視為零。",
+    }
+    for action, names in groups.items():
+        add(action, "、".join(names) + "　" + actions[action], ["R191"])
+    if summary.get("ttc_events") or summary.get("pet_events"):
+        add("降低交會衝突", "若交會集中在轉彎處，沿實際轉彎路徑評估劃設行車導引線，避免引導車流穿過待轉框。若集中在放行初期，優先檢討放行順序。", ["G1"])
+    if usage or overflow or full:
+        add("待轉框畫法", "需重繪時，採線寬 15 公分的白色長方形框，框內可加註「待轉區」。前緣不超出橫交道路路面邊緣，後緣與行穿線原則上至少相隔 50 公分。", ["R191"])
+    if not items:
+        add("保留現有動線", "先維持現有動線，暫不撤除待轉區。若要開放機車直接左轉，先確認進口車道允許機車通行，且有足夠的換道距離與安全左轉時機。", [])
+    return items
+
+
+def result_advice(result):
+    return recommendations(result.get("summary") or {}, usage=result.get("box_usage") or (),
+                           metric_box=result.get("metric_box"))
 
 
 def make_assessment(result):
-    advice = recommendations(result["summary"])
-    query = "待轉區溢流 機車停等 號誌早開 行人穿越 車道配置" if len(advice) > 1 else "機車待轉區 行人穿越"
+    advice = result_advice(result)
+    query = "待轉區溢流 機車停等 號誌早開 行人穿越 車道配置" if result["summary"].get("confirmed_overflow_frames") else "機車待轉區 行人穿越"
     hits = {r["id"]: r for r in retrieve(query, limit=3)}
     cited = {rid for item in advice for rid in item["sources"]}
     for rule in json.loads(CORPUS.read_text(encoding="utf-8")):

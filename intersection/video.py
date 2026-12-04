@@ -226,6 +226,12 @@ def analyze_video(source, live, config, seconds, callback=None, weights="yolo11n
                 for row in observations:
                     row["x_m"] = round((row["x_px"]-ox)*scale["m_per_px"],4)
                     row["y_m"] = round((row["y_px"]-oy)*scale["m_per_px"],4)
+        if config.get("fixed_camera", True):
+            from .usage import box_usage
+            output["box_usage"] = box_usage(records, waiting)
+            if not pixel_only:
+                output["metric_box"] = next((f"W{i}" for i, box in enumerate(waiting, 1)
+                                             if np.array_equal(box, config.get("box"))), None)
         output.update(waiting_boxes=waiting,straight_lanes=lanes,turn_paint=config.get("turn_paint",[]))
         if replay_path is not None:
             write_replay(source,replay_path,records,waiting,lanes,fps,output["turn_paint"])

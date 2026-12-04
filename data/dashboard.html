@@ -51,5 +51,15 @@ video{max-height:31dvh}
 [data-testid="stButtonGroup"] button{padding-inline:9px;min-width:0}
 }
 @media(prefers-color-scheme:dark){[data-testid="stAppViewContainer"]{background:#13252d;color:#e8f4f4}.brand,.legend,[data-testid="stCaptionContainer"] p{color:#dce9eb}.st-key-analysis_card,.st-key-replay_card{background:#1e333c}button[role="tab"]{color:#c4dadf}}
+.st-key-road_guidance{background:#fff;border:1px solid #d3e3e2;border-left:4px solid #008477;border-radius:12px;padding:10px 15px;gap:10px}
+.guidance{display:grid;gap:6px;line-height:1.7;overflow-wrap:anywhere}
+.guidance strong{font-size:1.05rem;color:#006c63}
+.guidance ul{margin:0;padding-left:1.25rem}
+.guidance li{margin:0;line-height:1.7}
+.guidance li+li{margin-top:5px}
+.guidance li::marker{color:#008477}
+.guidance li:only-child{list-style:none}
+.guidance ul:has(li:only-child){padding-left:0}
+@media(prefers-color-scheme:dark){.st-key-road_guidance{background:#1e333c;border-color:#45605e}.guidance strong{color:#7ad9c8}}
 </style>
 <header class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span>智慧路口評估</header>

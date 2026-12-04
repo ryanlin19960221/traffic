@@ -297,3 +297,24 @@ def test_long_camera_turn_paint_and_waiting_boxes(number,expected):
     paint = turn_markings(video,reference)
     assert len(paint)>=10
     assert all(cv2.contourArea(np.int32(c))<3000 for c in paint)
+
+def test_results_only_in_current_session(tmp_path, monkeypatch):
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+    from intersection.storage import Runs
+
+    monkeypatch.setenv("INTERSECTION_DB", str(tmp_path / "session.sqlite3"))
+    def unexpected(*args):
+        raise AssertionError("The UI must not access saved analysis history")
+    monkeypatch.setattr(Runs, "list", unexpected)
+    monkeypatch.setattr(Runs, "save", unexpected)
+    script = str(Path(__file__).resolve().parents[1] / "app.py")
+    app = AppTest.from_file(script, default_timeout=40)
+    result = dict(mode="pixel_tracking", tracks=[], frames=1, replay="replay.mp4")
+    app.session_state["current_analysis"] = (result, "sample", b"video")
+    app.run()
+    assert not app.exception and app.get("video")
+    assert any("維持現有動線" in el.proto.body for el in app.get("html"))
+    fresh = AppTest.from_file(script, default_timeout=40).run()
+    assert not fresh.exception and not fresh.get("video")
+
