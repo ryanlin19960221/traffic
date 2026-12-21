@@ -7,7 +7,7 @@ Smart Intersection Evaluation AI · 國立中興大學資訊工程學系碩士�
 ## 正式 Demo Site 與專題展示影片
 
 - **正式公開 Demo Site（Render 雲端部署）**：https://smart-intersection-traffic.onrender.com/
-  - 驗證狀態：已驗證公開可存取（根路徑 `HTTP 200`、Streamlit `/_stcore/health` 回傳 `200 ok`，且與 `origin/main` 核心程式 SHA-256 100% 一致、通過 32/32 `pytest`；Render 免費方案閒置後首次開啟可能需約 30–60 秒冷啟動；**互動瀏覽器操作流程仍待使用者以一般 Chrome 人工快測確認**）。
+  - 驗證狀態：已驗證公開可存取（根路徑 `HTTP 200`、Streamlit `/_stcore/health` 回傳 `200 ok`，與 `origin/main` 14 個核心程式 SHA-256 100% 一致、通過 32/32 `pytest`），且**已由使用者於瀏覽器人工操作確認首頁、分析流程與結果呈現正常**（Render 免費方案閒置後首次開啟可能需約 30–60 秒冷啟動）。
 - **10 分鐘專題報告與系統展示影片（YouTube）**：https://youtu.be/duuM3CSzVmc
   - 實測驗證（`yt-dlp`）：標題 `智慧路口評估 期末報告DEMO 10min`、片長 **`10:17`（617 秒，符合 >10 分鐘規範）**、狀態 `public`、上傳日期 `2026-12-20`。
 

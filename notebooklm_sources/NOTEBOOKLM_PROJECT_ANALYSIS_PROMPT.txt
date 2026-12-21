@@ -7,12 +7,12 @@
    - 32/32 pytest 單元測試與 11/11 TTC/PET 演算法驗證僅代表「程式碼邏輯與數學公式正確性」，不可寫成真實場域辨識準確率。
    - EXP01 與 EXP02 為合成軌跡／受控行為實驗；EXP05 為臺南公開 CCTV 實景分析，其 20 幀盲測人工真值評估（human_gt_completed.csv，由組員 wu 完成 20/20 幀，號誌相態 20/20 為 U）已執行完成，結果為框內計數 MAE = 0.4000、TP = 0, FP = 0, FN = 8, TN = 12（Presence Precision/Recall/F1 = 0.0000）。必須如實呈現此單模型 yolo11n.pt 在 640×360 夜間實景漏偵結果，且嚴格限定其僅反映單幀框內佔用評估，不可解讀為跨影格追蹤或 TTC/PET 準確率。
    - EXP04 的 5/5 FAISS 檢索命中僅針對內建 5 條法規語料庫，不可誇大為一般交通法規合規率；且必須保留「中文 1-gram 領域外誤檢 R185」之誠實發現。
-   - 正式 Render Demo Site 已部署於 https://smart-intersection-traffic.onrender.com/（已驗證 HTTP 200 與 /_stcore/health = ok），YouTube 10:17 影片為 https://youtu.be/duuM3CSzVmc。
+   - 正式 Render Demo Site 已部署於 https://smart-intersection-traffic.onrender.com/（已通過 HTTP 200、/_stcore/health = ok 及使用者人工操作確認正常），YouTube 10:17 影片為 https://youtu.be/duuM3CSzVmc。
    - 開發紀錄（12_DEVELOPMENT_LOG.txt）已區分 Original Conversation Logs 清單、Development Summary 與 Git History，早期外部原始對話仍待組員手動匯出歸檔（Development Log 標記為 PARTIAL）。
 4. 數學公式必須完全採用 02_DESIGN.txt 與 03_WaitingBox_IEEE_v3.pdf 中的實際程式碼公式（OI = 100 × Σ_{t∈W} F(t) / |W|；TTC 為等速圓接觸求解；PET 為 1 m 格網可觀測離開時間差），不可再沿用舊圖的錯誤簡化公式。
 
 【請輸出以下內容】
 1. 依據 08_A2Z_outline_example.pdf（Abstract A–F、Introduction G–L、Related Work M–O、Proposed Scheme PA–PM、Experiments Q–V、Conclusion W–Z）的逐項達成狀態表（PASS / PARTIAL / MISSING）與對應來源頁碼或章節。
 2. 依據 07_期末專題提案作業規範.pdf（六項正式繳交成果、Deep Research 5 思維 / 3 爭論 / 10 問題、4×5 SWOT、八模組架構與 Implementation Mapping）的逐項檢核結果。
-3. 剩餘尚未 100% 滿分的誠實缺口與限制清單（包含單模型夜間漏偵實證、單幀標註未涵蓋跨影格追蹤/TTC/PET、早期原始對話檔待手動匯出、作者英文拼寫待確認）。
+3. 剩餘尚未 100% 滿分的誠實缺口與限制清單（包含 EXP05 8 幀 FN 實證：3 幀低信心濾除、4 幀僅檢出 person 遭類別排除、1 幀 UNRESOLVED；單幀標註未涵蓋跨影格追蹤/TTC/PET；早期原始對話檔待手動匯出）。
 4. 基於上述真實證據，整理一份可供製作最新版「專案總覽與缺口檢核資訊圖表（Infographic）」的結構化視覺版面與文案。

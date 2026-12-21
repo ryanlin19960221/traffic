@@ -3,7 +3,7 @@
 - **專案名稱**：智慧路口評估系統：兩段式左轉待轉區的 AI 規則審查代理人（國立中興大學資訊工程學系碩士班期末專題）
 - **驗收日期**：2026-12-21（Final Release Freeze — 含 20 幀人工盲測評估與正式 Render Demo Site 驗證）
 - **基準分支 / Commit**：`feat/final-deliverables` / `a31bbb8da49ec4ef4cfe364135c9638a94debcf9`
-- **正式公開 Demo Site**：`https://smart-intersection-traffic.onrender.com/`（已驗證公開可存取，`HTTP 200`、`/_stcore/health` 回傳 `200 ok`）
+- **正式公開 Demo Site**：`https://smart-intersection-traffic.onrender.com/`（已驗證公開可存取 `HTTP 200`、`/_stcore/health = 200 ok`，且已由使用者人工操作確認正常）
 - **YouTube 專題展示影片**：`https://youtu.be/duuM3CSzVmc`（`yt-dlp` 實測 `10:17` / `617 s`、`public`）
 - **狀態定義**：僅允許 `PASS` / `PARTIAL` / `MISSING` / `UNVERIFIED`（唯有充分可追溯證據始標 `PASS`）。
 
@@ -33,7 +33,7 @@
 | **Human Ground Truth** | 尚缺 | 完成 20 幀獨立人工盲測標註並執行 `evaluate_human_gt.py` 與 8 幀 FN 深度稽核 | 已由組員 `wu` 完成 20/20 幀盲測標註（`gt_waiting_phase` 20/20 為 `U`；8 正例、12 負例），實測 `MAE=0.4000`、`Accuracy=60.0%`、`TP=0, FP=0, FN=8, TN=12`（Precision 數學 $0/0$ 未定義，`zero_division=0` 回報 `0.0`；Recall/F1=`0.0`）。8 幀 FN 稽核排除 ROI 錯誤（0/8）：3 幀低信心濾除、4 幀僅檢出 `person` 遭類別排除、1 幀 `UNRESOLVED`（嚴格限定單幀佔用，不外推追蹤或 TTC/PET） | `PASS` | `experiments/human_gt_pack/human_gt_completed.csv`, `EXP05_FN_FAILURE_AUDIT.md` |
 | **Baseline Comparison** | 尚缺 | 補齊 EXP02 Baseline A / B / Proposed / 3.0s 消融與 EXP01 面積敏感度 | 已完成 12 案例受控消融與容量敏感度重跑，並誠實揭露 Proposed (0.5 s) F1 0.800 低於 Baseline B (0.909) | `PASS` | `docs/EXPERIMENT_VALIDATION.md` §1–2, `experiments/raw_results/` |
 | **Development Log** | 尚缺 | 嚴格區分 Original Conversation Logs / Development Summary / Git History | 已完成三層結構之 `docs/DEVELOPMENT_LOG.md`（含本機 Antigravity transcript 路徑與人工匯出清單，零虛構歷史對話）；早期外部對話待組員手動歸檔 | `PARTIAL` | `docs/DEVELOPMENT_LOG.md` |
-| **Demo Site** | 未部署（保留設定） | 部署正式 Render 公開 Demo Site 並驗證可存取與互動運作 | 正式部署於 `https://smart-intersection-traffic.onrender.com/`（核心程式與 `origin/main` `09c251d` 一致）；已驗證根路徑 `HTTP 200` 及 `/_stcore/health = 200 ok`，惟本機無法自動化啟動 Chrome 遠端偵錯，**互動操作流程尚未完成自動化驗證，待使用者人工快測確認** | `PARTIAL`（HTTP/Health 已通過；互動操作待人工確認） | `README.md`, `FINAL_SUBMISSION_INDEX.md` |
+| **Demo Site** | 未部署（保留設定） | 部署正式 Render 公開 Demo Site 並驗證可存取與互動運作 | 正式部署於 `https://smart-intersection-traffic.onrender.com/`（核心程式與 `origin/main` `09c251d` 一致）；已通過根路徑 `HTTP 200`、`/_stcore/health = 200 ok`、本機 32/32 `pytest`，並已由使用者於瀏覽器人工操作確認正常 | `PASS` | `README.md`, `FINAL_SUBMISSION_INDEX.md` |
 
 ---
 
@@ -41,7 +41,7 @@
 
 | 繳交項目 | 狀態 | 說明 |
 |---|---|---|
-| 1. GitHub with Demo Site | `PARTIAL`（互動待人工快測） | GitHub 乾淨發布分支、32/32 測試、14 核心檔零改動完整，且正式 Render Demo Site（`https://smart-intersection-traffic.onrender.com/`）已通過 `HTTP 200` 與 `/_stcore/health = ok`；**互動瀏覽器操作尚未自動化驗證**，待使用者以一般 Chrome 完成 4 步驟人工驗收後即可確認為 `PASS`。 |
+| 1. GitHub with Demo Site | `PASS` | GitHub 乾淨發布分支 `release/final-submission`、32/32 測試、14 核心檔零改動完整，且正式 Render Demo Site（`https://smart-intersection-traffic.onrender.com/`）已通過 `HTTP 200`、`/_stcore/health = ok` 與使用者人工操作確認正常。 |
 | 2. Conference Style Draft | `PASS` | `paper/WaitingBox_IEEE_v3.pdf` 已重新編譯為 5 頁 IEEE 雙欄 PDF（含 20 幀人工真值評估結果與正式 Demo 網址、17 筆已查證 BibTeX）。 |
 | 3. Video 10 min | `PASS` | 已完成並公開於 `https://youtu.be/duuM3CSzVmc`（`yt-dlp` 實測片長 **10:17 / 617 秒**、`public`）。 |
 | 4. PPT 20 pages | `PASS` | 現有 `智慧路口評估系統_期末專題報告.pptx`（>20 頁）維持原檔不更動。 |
@@ -50,12 +50,10 @@
 
 ---
 
-## 3. 待人工確認事項
+## 3. 後續交付執行項目（由組員自行完成）
 
-1. **作者英文姓名拼寫確認**：`WaitingBox_IEEE_v3.tex` 目前沿用 `Cheng-Pin Lin`，請組員林丞斌最終確認 `Cheng-Pin Lin` 或 `Cheng-Bin Lin`。
-2. **Render Demo Site 人工瀏覽器操作複查**：因本機 Chrome 未開啟遠端偵錯 `DevToolsActivePort`，建議組員以一般瀏覽器開啟 `https://smart-intersection-traffic.onrender.com/` 點擊一個合成或影片功能確認實際互動流程無誤。
-3. **NotebookLM 重新匯入**：將更新後的 `notebooklm_sources/` 12 份來源與 `NOTEBOOKLM_PROJECT_ANALYSIS_PROMPT.txt` 匯入 NotebookLM 產出新版 DIC3 資訊圖表。
-4. **Git 推送前大型檔案處理**：分支 `feat/final-deliverables` 歷史 commit `5cae062` 含 161.57 MB 影片逾 GitHub 100 MB 限制，待使用者確認處理策略後再執行 `git push`。
+1. **NotebookLM 產出新版 DIC3 資訊圖表**：將已凍結之 `notebooklm_sources/` 12 份來源與 `NOTEBOOKLM_PROJECT_ANALYSIS_PROMPT.txt` 匯入 NotebookLM 生成最新版專案解析資訊圖表。
+2. **原始對話檔去敏歸檔**：依 `docs/DEVELOPMENT_LOG.md` §1 清單自本機 Antigravity transcript 與早期 ChatGPT 匯出原始對話紀錄。
 
 ---
 
