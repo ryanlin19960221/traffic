@@ -1,0 +1,13 @@
+正式公開 Demo Site 與 YouTube 專題展示影片連結
+
+1. 正式公開 Demo Site（Render 雲端部署）
+URL: https://smart-intersection-traffic.onrender.com/
+驗證狀態: 公開可存取，根路徑 HTTP 200（Streamlit 前端載入），/_stcore/health 回傳 200 ok；免費方案閒置後首次開啟可能需約 30–60 秒冷啟動。
+
+2. YouTube 專題報告與系統操作展示影片（Final Video > 10 min）
+URL: https://youtu.be/duuM3CSzVmc
+標題: 智慧路口評估 期末報告DEMO 10min
+作者: 奕霆吳
+實測片長（yt-dlp 驗證）: 617 秒（10:17，符合超過 10 分鐘要求）
+存取狀態: public（公開）
+上傳日期: 2026-12-20

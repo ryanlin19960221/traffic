@@ -1,0 +1,93 @@
+{
+  "videos": [
+    {
+      "video_file": "Tainan_Long_03.mp4",
+      "location": "中山路與民族路二段／南桿",
+      "resolution": "640x360",
+      "decoded_frames": 345,
+      "duration_s": 90.12,
+      "effective_fps": 3.83,
+      "max_interval_s": 0.766,
+      "intervals_gt_06s": 6,
+      "intervals_gt_06s_pct": 1.74,
+      "processing_time_s": 7.03,
+      "processing_fps": 49.11,
+      "unique_ids_ge2": 48,
+      "class_ids_ge2": {
+        "car": 43,
+        "truck": 4,
+        "motorcycle": 1
+      },
+      "straight_lanes": 4,
+      "box_usage": [
+        {
+          "box": "W1",
+          "entered": 0,
+          "stopped": 0,
+          "peak": 0,
+          "motor_crossings": 0
+        }
+      ]
+    },
+    {
+      "video_file": "Tainan_Long_06.mp4",
+      "location": "北門路一段與民族路二段口西桿(向東)-廣角",
+      "resolution": "640x480",
+      "decoded_frames": 340,
+      "duration_s": 90.06,
+      "effective_fps": 3.78,
+      "max_interval_s": 1.281,
+      "intervals_gt_06s": 15,
+      "intervals_gt_06s_pct": 4.42,
+      "processing_time_s": 5.79,
+      "processing_fps": 58.67,
+      "unique_ids_ge2": 61,
+      "class_ids_ge2": {
+        "car": 45,
+        "motorcycle": 14,
+        "bus": 1,
+        "truck": 1
+      },
+      "straight_lanes": 9,
+      "box_usage": [
+        {
+          "box": "W1",
+          "entered": 2,
+          "stopped": 2,
+          "peak": 1,
+          "motor_crossings": 0
+        }
+      ]
+    },
+    {
+      "video_file": "Tainan_Long_11.mp4",
+      "location": "中山路與民族路二段／南桿（不同時段）",
+      "resolution": "640x360",
+      "decoded_frames": 384,
+      "duration_s": 90.02,
+      "effective_fps": 4.27,
+      "max_interval_s": 0.703,
+      "intervals_gt_06s": 3,
+      "intervals_gt_06s_pct": 0.78,
+      "processing_time_s": 5.58,
+      "processing_fps": 68.84,
+      "unique_ids_ge2": 50,
+      "class_ids_ge2": {
+        "car": 37,
+        "truck": 9,
+        "motorcycle": 4
+      },
+      "straight_lanes": 7,
+      "box_usage": [
+        {
+          "box": "W1",
+          "entered": 0,
+          "stopped": 0,
+          "peak": 0,
+          "motor_crossings": 1
+        }
+      ]
+    }
+  ],
+  "human_gt_samples_extracted": 20
+}

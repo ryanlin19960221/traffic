@@ -1,0 +1,94 @@
+{
+  "total": 11,
+  "passed": 11,
+  "checks": [
+    {
+      "case_id": "TTC-01",
+      "category": "TTC",
+      "description": "Car approaching (r=1.3m)",
+      "expected": "1.0 s",
+      "actual": "1.0",
+      "passed": true
+    },
+    {
+      "case_id": "TTC-02",
+      "category": "TTC",
+      "description": "Bus/Truck approaching (r=1.7m)",
+      "expected": "1.0 s",
+      "actual": "1.0",
+      "passed": true
+    },
+    {
+      "case_id": "TTC-03",
+      "category": "TTC",
+      "description": "Moving away",
+      "expected": "None",
+      "actual": "None",
+      "passed": true
+    },
+    {
+      "case_id": "TTC-04",
+      "category": "TTC",
+      "description": "Lateral miss (3.0m > 1.3m)",
+      "expected": "None",
+      "actual": "None",
+      "passed": true
+    },
+    {
+      "case_id": "TTC-05",
+      "category": "TTC",
+      "description": "Parallel equal velocity",
+      "expected": "None",
+      "actual": "None",
+      "passed": true
+    },
+    {
+      "case_id": "TTC-06",
+      "category": "TTC",
+      "description": "Stationary separated",
+      "expected": "None",
+      "actual": "None",
+      "passed": true
+    },
+    {
+      "case_id": "TTC-07",
+      "category": "TTC",
+      "description": "Overlapping contact",
+      "expected": "0.0 s",
+      "actual": "0.0",
+      "passed": true
+    },
+    {
+      "case_id": "PET-01",
+      "category": "PET",
+      "description": "Observable departure (0.3s)",
+      "expected": "1 event, 0.3 s",
+      "actual": "1 event, 0.3 s",
+      "passed": true
+    },
+    {
+      "case_id": "PET-02",
+      "category": "PET",
+      "description": "Track loss not departure",
+      "expected": "0 events",
+      "actual": "0 events",
+      "passed": true
+    },
+    {
+      "case_id": "PET-03",
+      "category": "PET",
+      "description": "Same-class ignored",
+      "expected": "0 events",
+      "actual": "0 events",
+      "passed": true
+    },
+    {
+      "case_id": "BND-01",
+      "category": "Boundary",
+      "description": "Gap >0.6s reset & non-monotonic ValueError",
+      "expected": "0 events & ValueError",
+      "actual": "0 events & raised=True",
+      "passed": true
+    }
+  ]
+}

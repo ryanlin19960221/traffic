@@ -1,0 +1,69 @@
+{
+  "scenarios": {
+    "正常": {
+      "scenario": "正常",
+      "capacity": 6,
+      "peak_waiting_bikes": 4,
+      "oi_pct": 0.0,
+      "confirmed_overflow_frames": 0,
+      "eligible_frames": 300,
+      "frames": 450,
+      "observed_s": 44.9,
+      "ttc_events": 0,
+      "pet_events": 0,
+      "offset_m": 0.0121
+    },
+    "尖峰": {
+      "scenario": "尖峰",
+      "capacity": 6,
+      "peak_waiting_bikes": 8,
+      "oi_pct": 57.0,
+      "confirmed_overflow_frames": 171,
+      "eligible_frames": 300,
+      "frames": 450,
+      "observed_s": 44.9,
+      "ttc_events": 0,
+      "pet_events": 0,
+      "offset_m": 0.116
+    },
+    "嚴重溢流": {
+      "scenario": "嚴重溢流",
+      "capacity": 6,
+      "peak_waiting_bikes": 12,
+      "oi_pct": 71.0,
+      "confirmed_overflow_frames": 159,
+      "eligible_frames": 300,
+      "frames": 450,
+      "observed_s": 44.9,
+      "ttc_events": 9,
+      "pet_events": 12,
+      "offset_m": 0.116
+    }
+  },
+  "peak_capacity_sensitivity": [
+    {
+      "bike_area_m2": 1.0,
+      "capacity": 7,
+      "confirmed_overflow_frames": 0,
+      "confirmed_rate_pct": 0.0,
+      "oi_pct": 57.0,
+      "eligible_frames": 300
+    },
+    {
+      "bike_area_m2": 1.2,
+      "capacity": 6,
+      "confirmed_overflow_frames": 171,
+      "confirmed_rate_pct": 57.0,
+      "oi_pct": 57.0,
+      "eligible_frames": 300
+    },
+    {
+      "bike_area_m2": 1.5,
+      "capacity": 4,
+      "confirmed_overflow_frames": 171,
+      "confirmed_rate_pct": 57.0,
+      "oi_pct": 76.0,
+      "eligible_frames": 300
+    }
+  ]
+}
