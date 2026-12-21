@@ -1,0 +1,247 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{array}
+\usepackage{cite}
+
+\graphicspath{{figures/}}
+
+\title{A Traffic Review Agent for Motorcycle Waiting-Box Overflow at Taiwanese Intersections}
+
+\author{
+\IEEEauthorblockN{Cheng-Pin Lin and Yi-Ting Wu}
+\IEEEauthorblockA{Department of Computer Science and Engineering, National Chung Hsing University, Taichung, Taiwan\\
+GitHub: \url{https://github.com/ryanlin19960221/traffic} \quad Demo Site: \url{https://smart-intersection-traffic.onrender.com/}\\
+Demo Video: \url{https://youtu.be/duuM3CSzVmc}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two frames from different intersections in Tainan each show seven tracked motorcycles, yet only one frame places a motorcycle inside the waiting box. Scene counts alone cannot tell a traffic engineer whether the box is full or riders are waiting outside it. We present a rule-based traffic review agent that combines YOLO11 + ByteTrack video tracking, micro-spatial waiting behavior screening, surrogate safety indicators (TTC and PET), and offline FAISS retrieval of Taiwanese traffic regulations. We evaluate the system across five structured experiments (EXP01--EXP05) and 32 passing automated unit/UI tests in an isolated Python 3.11 environment. On three synthetic scenarios ($C=6$), the broad overflow index (OI) rose monotonically from 0\% to 57\% and 71\%, whereas strict rule-confirmed overflow frames fell from 171 to 159 between peak and severe demand, exposing cases where in-box excess occurs without qualifying outside waiting. A 12-case controlled behavioral ablation shows position-only gating suffers a 66.7\% false positive rate, while velocity gating eliminates passing false positives and reveals a clear dwell-time recall trade-off (0.5 s vs. 3.0 s). Eleven analytical TTC/PET boundary checks passed at 100\%, and FAISS retrieval achieved 5/5 in-domain top-1 accuracy with 100\% rule-citation traceability while exposing an out-of-domain 1-gram false match. Re-running \texttt{yolo11n.pt} on public Tainan CCTV clips (49.1--68.8 FPS on CPU) and evaluating against a completed 20-frame blind human annotation set (all 20 frames marked uncertain signal phase \texttt{U}) yielded an in-box motorcycle count MAE of 0.40, 60\% presence accuracy, and 0.00 recall/F1 (TP=0, FP=0, FN=8, TN=12; precision 0/0 undefined, reported as 0.0). A forensic audit of all 8 false negatives ruled out ROI exclusion (0/8) and showed 3 low-confidence motorcycle drops (\texttt{conf} 0.059--0.112), 4 rider-only \texttt{person} detections excluded by vehicle-class filtering, and 1 unresolved complete miss. Because single-frame labels cannot validate tracking or conflict timing, cross-frame tracking and TTC/PET field accuracy remain unmeasured; the agent is positioned strictly for traceable human-in-the-loop engineering review.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Motorcycle waiting box, two-stage left turn, YOLO11, ByteTrack, surrogate safety measures, domain AI agent, human-in-the-loop.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Taiwan has one of the highest motorcycle densities worldwide, with 14,674,347 registered motorcycles as of December 2025 (up from 14,656,084 in December 2024) reported by the Ministry of Transportation and Communications (MOTC) Highway Bureau \cite{motc_stat_2025}. At multi-lane urban intersections, mandatory two-stage left turns require riders to enter a painted waiting box (Article 191 of Taiwan's Traffic Marking Regulations \cite{motc_markings}) before proceeding on the cross-street green phase. During peak periods, left-turn demand frequently exceeds the physical box area, forcing riders to queue outside the marking into adjacent through lanes or near crosswalks.
+
+Assessing waiting-box overflow from roadside video poses four coupled challenges: (1) distinguishing genuinely stopped overflow riders from motorcycles merely passing through the buffer zone; (2) separating in-box capacity pressure from outside through-lane exposure; (3) handling oblique camera distortion, occlusion, and irregular public CCTV frame intervals; and (4) linking quantitative observations to local legal standards without the citation hallucinations common in unconstrained large language models (LLMs) \cite{akbar2025rag_trr}.
+
+Existing approaches address pieces of this pipeline in isolation. Vision models such as YOLO11 \cite{khanam2024yolov11} and ByteTrack \cite{zhang2022bytetrack} provide detection and tracking but lack waiting-box semantics. Taiwanese empirical studies \cite{wen2005tintersection,chang2008queue,pai2013hookturn,tseng2022hsinchu} document T-intersection intrusion, queue discharge, and left-turn violations through manual observation rather than automated conflict screening. Surrogate safety frameworks like FHWA SSAM \cite{gettman2008ssam} and micro-spatial trajectory studies \cite{hula2025microspatial} quantify Time-to-Collision (TTC) and Post-Encroachment Time (PET), yet recent 2026 evidence \cite{liu2026video} warns that uncalibrated deep-learning trackers systematically underestimate TTC. Conversely, emerging 2025 traffic RAG agents \cite{akbar2025rag_trr,li2025regtsc} focus on text compliance or signal simulation without integrating roadside video evidence.
+
+To bridge this gap, we design a traceable, offline-capable review agent with four concrete contributions:
+\begin{enumerate}
+  \item \textbf{Dual-Condition Waiting-Box Screening}: Separating broad capacity pressure ($F$) from strict confirmed overflow ($H$) using velocity ($<2$~km/h) and dwell ($\ge 0.5$~s) gating with gap-reset protection ($>0.6$~s).
+  \item \textbf{Isolated Surrogate Conflict Screening}: Implementing circular-contact TTC ($r=1.3/1.7$~m) under confirmed overflow and 1~m grid observable-departure PET to prevent false conflicts from track loss.
+  \item \textbf{Traceable Regulation Retrieval and Rules}: Combining character 1--3 gram FAISS retrieval over official Taiwanese regulations (\texttt{R191}, \texttt{R174}, \texttt{R185}, \texttt{S99}, \texttt{G1}) with deterministic engineering rules and optional local Ollama drafting.
+  \item \textbf{Reproducible Verification and Honest Field Bounds}: Passing 32/32 automated tests, executing five controlled and real-video experiments (EXP01--EXP05), and completing a 20-frame blind human ground-truth evaluation on Tainan CCTV clips.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews AI and domain literature with a 4$\times$5 SWOT analysis and research gap. Section~\ref{sec:domain} summarizes our domain analysis and deep-research framework. Section~\ref{sec:design} details the eight-module architecture, implementation mapping, verified formulas, and numbered pseudocode. Section~\ref{sec:exp} reports EXP01--EXP05 and ablation comparisons. Section~\ref{sec:conclusion} discusses limitations and future work.
+
+\section{Related Work and 4$\times$5 SWOT Analysis}
+\label{sec:related}
+
+Our literature review balances AI technology (50\%) and transportation domain know-how (50\%).
+
+\subsection{AI Technology}
+YOLO11 \cite{khanam2024yolov11} introduces C3k2, SPPF, and C2PSA attention blocks for lightweight multi-object detection, while ByteTrack \cite{zhang2022bytetrack} associates low-confidence boxes to reduce occlusion breaks. For intersection safety, Zhang et al. \cite{zhang2025conflict} predicted real-time conflicts from Changsha trajectories using deep crossing networks at 1.5~s and 3.0~s TTC thresholds. Critically, Liu, Saunier, and Bilodeau \cite{liu2026video} demonstrated on KITTI that off-the-shelf deep-learning trackers overestimate interactions and underestimate TTC, reinforcing the need for human verification. For knowledge grounding, Lewis et al. \cite{lewis2020rag} established Retrieval-Augmented Generation (RAG) and Douze et al. \cite{douze2024faiss} detailed the FAISS vector search library. Recent 2025 transportation agents by Akbar et al. \cite{akbar2025rag_trr} and Li et al. \cite{li2025regtsc} confirm that RAG reduces legal and signal-control hallucinations, though neither couples roadside micro-spatial video metrics with Taiwanese marking rules.
+
+\subsection{Domain Know-How}
+In Taiwan, Wen \cite{wen2005tintersection} studied intrusion-type waiting zones at T-intersections where boxes encroach on through lanes. Chang, Lin, and Tseng \cite{chang2008queue} modeled queue discharge and capacity for shared straight/right lanes with waiting boxes. Pai et al. \cite{pai2013hookturn} and Tseng \cite{tseng2022hsinchu} empirically linked waiting-box violations and left-turn choices to T-intersection geometry, lateral width, and peak demand. For proactive risk screening, FHWA SSAM \cite{gettman2008ssam} standardized TTC ($<1.5$~s) and PET across 83 intersections, and Hula et al. \cite{hula2025microspatial} demonstrated micro-spatial conflict localization from Vienna video trajectories. Legally, Taiwan's Marking Regulations \cite{motc_markings} specify Article 191 for waiting boxes (15~cm white rectangle, not exceeding the cross-street curb line) and Article 174 for dedicated vehicle lanes (correcting earlier draft inversions).
+
+\begin{table*}[t]
+\centering
+\caption{4$\times$5 SWOT Comparison of Representative Methods (Literature Findings vs. Project Analysis)}
+\label{tab:swot}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{.14\textwidth}p{.19\textwidth}p{.19\textwidth}p{.19\textwidth}p{.19\textwidth}}
+\toprule
+Method / Study & \textbf{S} (Strengths) & \textbf{W} (Weaknesses) & \textbf{O} (Opportunities) & \textbf{T} (Threats) \\
+\midrule
+\textbf{YOLO11} \cite{khanam2024yolov11} & Lightweight, high CPU speed (49.1--68.8 FPS in EXP05); supports \texttt{11n+11s} NMS merge. & Single-frame boxes lack tracking IDs; \texttt{11n} alone under-detects small motorcycles at $640\times 360$. & Combine with ByteTrack and dual-model NMS without retraining. & Night glare, rain, bus occlusion, and low-res CCTV compression. \\
+\textbf{ByteTrack} \cite{zhang2022bytetrack} & Recovers occluded tracks via low-score association; stabilizes dwell timing. & Pixel-only trajectories; long occlusion or CCTV gaps ($>0.6$~s) still break IDs. & Pair with BEV projection and observable-departure PET logic. & Dense Taiwanese motorcycle clustering amplifies ID switches \cite{liu2026video}. \\
+\textbf{Taiwan Behavior} \cite{wen2005tintersection,pai2013hookturn,tseng2022hsinchu} & Grounded local field evidence on T-intersection intrusion and geometric factors. & Manual video coding; Wen (2005) is dated and non-automated. & Directly informs \texttt{box}/\texttt{buffer}/\texttt{lane} ROI design and rules. & Recent local policy trials alter baseline compliance across cities. \\
+\textbf{Taiwan Capacity} \cite{chang2008queue} & Analytical and neural models of waiting-box discharge and lane capacity. & No automated vision pipeline or outside-conflict screening. & Benchmarks $C=\lfloor A/a \rfloor$ and area sensitivity ($1.0$--$1.5$~m$^2$). & Mixed vehicle footprints (heavy bikes, delivery boxes) vary $a$. \\
+\textbf{FHWA SSAM} \cite{gettman2008ssam,hula2025microspatial} & Standardized proactive TTC/PET ($<1.5$~s) and micro-spatial risk localization. & Relies on micro-simulation; vision trackers bias TTC downward \cite{liu2026video}. & Focuses engineer video review on high-risk overflow windows. & Uncalibrated TTC/PET cannot be equated to crash probability. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Research Gap}
+\textbf{Existing Research} provides strong detectors/trackers, local behavioral regressions, and text-only traffic RAG. \textbf{Limitations} stem from fragmentation: vision trackers lack waiting-box semantics and legal grounding, local studies lack automated conflict extraction, and RAG agents lack roadside video inputs. \textbf{Research Gap}: no reproducible prototype integrates micro-spatial waiting screening, decoupled capacity/conflict metrics, and traceable Taiwanese marking rules for human review. \textbf{Our Project} directly closes this integration gap.
+
+\section{Domain Analysis and Deep Research Summary}
+\label{sec:domain}
+
+Following the course Deep Research framework (full documentation in \texttt{docs/DEEP\_RESEARCH.md}), five core engineering mindsets govern our design: (1) \textit{System Thinking}—modeling box, buffer, lane, and signal phase jointly; (2) \textit{Data Thinking}—labeling every output as synthetic or unvalidated video and returning undefined OI when signal phases are absent; (3) \textit{Rule Thinking}—using deterministic, source-cited legal rules to prevent LLM hallucination; (4) \textit{Engineering Thinking}—enforcing gap resets ($>0.6$~s), observable PET departures, and moving-camera rejection; and (5) \textit{Value Thinking}—assisting rather than replacing traffic engineers.
+
+Three domain controversies directly shaped our architecture: (1) \textit{Broad vs. strict overflow criteria}—resolved by reporting broad OI ($F$) and confirmed overflow ($H$) separately; (2) \textit{Automated video vs. manual field surveys}—resolved via human-in-the-loop H.264 replay; and (3) \textit{Sufficiency of TTC/PET for two-stage left-turn risk}—resolved by reporting TTC, PET, lateral offset, and box crossings independently without merging them into an uncalibrated crash-risk score.
+
+\section{Proposed Agent Architecture and Formulations}
+\label{sec:design}
+
+\subsection{Eight-Module Architecture and Implementation Mapping}
+The system comprises eight numbered modules mapped directly to the repository (commit \texttt{a31bbb8}, Table~\ref{tab:mapping}): \textbf{M1} User/Application Scenario, \textbf{M2} Input/Data Acquisition, \textbf{M3} Vision Detection \& Tracking (\texttt{yolo11n.pt} with optional \texttt{yolo11s.pt} NMS at IoU 0.55 and ByteTrack \texttt{track\_high\_thresh=0.22}, \texttt{new\_track\_thresh=0.25}, detecting \texttt{car}, \texttt{motorcycle}, \texttt{bus}, \texttt{truck}; no pedestrians), \textbf{M4} Spatial Calibration \& ROI Analysis, \textbf{M5} Capacity, Overflow \& Conflict Analytics, \textbf{M6} Domain Knowledge Retrieval, \textbf{M7} Rule-based Reasoning \& Recommendation, and \textbf{M8} Dashboard, Evidence \& Human Verification.
+
+\begin{table*}[t]
+\centering
+\caption{Implementation Mapping Between Numbered Architecture Modules and Repository Code}
+\label{tab:mapping}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+ID & Module & Python File & Class / Function & Key Input & Key Output \\
+\midrule
+M1 & User / Scenario & \texttt{app.py} & \texttt{main()}, \texttt{video\_panel()} & Uploaded / built-in MP4 & Session workspace \\
+M2 & Input / Acquisition & \texttt{video.py}, \texttt{storage.py} & \texttt{open\_capture()}, \texttt{Runs.detections()} & Video path / bytes & Frames, timestamps, cache \\
+M3 & Detection \& Tracking & \texttt{intersection/video.py} & \texttt{VehicleTracker}, \texttt{analyze\_video()} & BGR frame, YOLO11 & \texttt{(tid, kind, conf, xyxy)} \\
+M4 & Spatial \& ROI & \texttt{roi\_detection.py}, \texttt{geometry.py} & \texttt{registered\_scene()}, \texttt{Site}, \texttt{box\_scale()} & RGB frame, points & ROI polygons, $H$ / scale, $C$ \\
+M5 & Analytics Engine & \texttt{analysis.py}, \texttt{usage.py} & \texttt{Analysis}, \texttt{ttc()}, \texttt{box\_usage()} & Ground tracks, windows & OI, $H$, TTC, PET, offset \\
+M6 & Knowledge Retrieval & \texttt{legal.py}, \texttt{data/legal.json} & \texttt{CharacterEmbeddings}, \texttt{retrieve()} & Query, 5 official rules & Cited rules ($d < 1.93$) \\
+M7 & Rule Reasoning & \texttt{intersection/legal.py} & \texttt{recommendations()}, \texttt{local\_llm()} & Summary, \texttt{box\_usage} & Stage advice + source IDs \\
+M8 & Human Verification & \texttt{app.py}, \texttt{replay.py}, \texttt{storage.py} & \texttt{results\_panel()}, \texttt{write\_replay()} & Result, assessment & H.264 replay, MD/CSV/JSON \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Verified Mathematical Formulations}
+Let $A$ ($\text{m}^2$) be the projected waiting-box area and $a$ ($\text{m}^2$, default $1.2$) the assumed motorcycle area; reference capacity is $C = \lfloor A / a + 10^{-10} \rfloor$. The core \texttt{Site} class supports 4-point \texttt{cv2.findHomography}; however, the interactive Streamlit UI currently applies an assumed 1~m short-edge scale (\texttt{box\_scale}), so UI distances and speeds are estimates rather than surveyed field meters.
+
+At frame $t$, let $N(t)$ be tracked motorcycles whose bottom-midpoint falls inside the waiting box, and $B(t)$ be tracked motorcycles in the adjacent buffer (outside the box) whose sliding-window speed (window $\le 0.65$~s, $\Delta t \ge 0.15$~s) stays below $2$~km/h for at least $0.5$~s. Any gap $\Delta t > 0.6$~s resets velocity, dwell, and conflict histories. For frames $t \in W$ in labeled waiting phases:
+\begin{align}
+  F(t) &= \mathbf{1}\!\left[N(t) > C \ \lor\ B(t) > 0\right], \label{eq:broad} \\
+  H(t) &= \mathbf{1}\!\left[t \in W \ \land\ N(t) \ge C \ \land\ B(t) > 0\right], \label{eq:strict} \\
+  \text{OI} &= 100 \times \frac{\sum_{t \in W} F(t)}{|W|}. \label{eq:oi}
+\end{align}
+Note that (\ref{eq:oi}) is the frame proportion of $F(t)$ (undefined when $|W|=0$), \textit{not} a normalized excess-count average. Under $H(t)=1$, TTC solves $\|\Delta \mathbf{p} + \Delta \mathbf{v}\tau\|^2 = r^2$ for the smallest $\tau \ge 0$ ($r=1.3$~m for cars, $1.7$~m for buses/trucks; flagged if $\tau < 1.5$~s). PET discretizes buffer and lane into 1~m cells and records $0 < t_{\text{enter}} - t_{\text{exit}} < 1.5$~s for mixed motorcycle/other-vehicle pairs only when the departing ID is visibly observed in a different cell (preventing track-loss false positives). Lateral offset averages shortest distance from outer-lane vehicles to the centerline.
+
+\subsection{Numbered Core Pseudocode}
+\begin{table}[t]
+\centering
+\caption{Algorithm 1: Waiting-Box Overflow \& Rule Review Agent}
+\label{tab:algo}
+\scriptsize
+\begin{tabular}{r p{.83\columnwidth}}
+\toprule
+01 & Check camera stability (\texttt{sample\_road}); load ROI, scale/$H$, and $C = \lfloor A/a \rfloor$. \\
+02 & \textbf{for} each monotonically increasing frame $(t, I_t)$ \textbf{do} \\
+03 & \quad Detect 4 vehicle classes via YOLO11 and update ByteTrack IDs. \\
+04 & \quad \textbf{if} $\Delta t > 0.6$~s \textbf{then} reset velocity, dwell, departures, and active TTC. \\
+05 & \quad Project bottom-midpoints to ground $(x, y)$; estimate velocity $\mathbf{v}$. \\
+06 & \quad Count in-box $N(t)$ and buffer low-speed ($<2$~km/h, $\ge 0.5$~s) $B(t)$. \\
+07 & \quad Update broad $F(t)$, strict $H(t)$, and outer-lane lateral offset. \\
+08 & \quad \textbf{if} $H(t)=1$ \textbf{then} compute circular-contact TTC ($<1.5$~s, merge min). \\
+09 & \quad Update 1~m observable-departure PET ($<1.5$~s, merge within $1.5$~s). \\
+10 & \textbf{end for} \\
+11 & Aggregate OI, $H$ count, P85, TTC/PET, and fixed-camera \texttt{box\_usage}. \\
+12 & Query FAISS (1--3 char n-grams, $d<1.93$) over \texttt{data/legal.json}. \\
+13 & Run \texttt{recommendations()}; \textbf{if} insufficient data \textbf{then} output conservative advice. \\
+14 & Render H.264 replay and MD/CSV/JSON exports for engineer verification. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental Evaluation (EXP01--EXP05)}
+\label{sec:exp}
+
+All experiments were re-executed in an isolated Python 3.11.0 virtual environment (\texttt{ultralytics 8.4.250}, \texttt{faiss-cpu 1.16.1}, \texttt{shapely 2.2.0}, \texttt{pytest 9.2.0}) via \texttt{experiments/run\_all\_experiments.py}. All \textbf{32/32 automated tests passed} (0 failures).
+
+\subsection{EXP01: Synthetic Scenario Evaluation and Sensitivity}
+Each synthetic scenario runs 450 frames (10~Hz, 44.9~s, 300 waiting frames, $3.0\times 2.4$~m box, $C=6$). Table~\ref{tab:exp01} and Fig.~\ref{fig:exp01_02}(a) confirm OI increases monotonically (0\% $\rightarrow$ 57\% $\rightarrow$ 71\%), while TTC (9) and PET (12) occur only under severe demand. Between Peak and Severe, $F$ rose by 14 percentage points (171 to 213 frames), whereas strict $H$ fell from 171 to 159 frames because the seventh in-box motorcycle triggered $F$ before buffer riders satisfied dwell. Holding Peak trajectories fixed and varying assumed area $a \in \{1.0, 1.2, 1.5\}$~m$^2$ shifted capacity $C \in \{7, 6, 4\}$ and changed strict $H$ from 0 (0\%) to 171 (57\%) and 171 (57\%), proving capacity assumptions strongly affect strict flags.
+
+\begin{table}[t]
+\centering
+\caption{EXP01 Synthetic Scenario Results (450 Frames, $C=6$)}
+\label{tab:exp01}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Scenario & Peak & OI (\%) & $H$ frames & TTC & PET & Offset (m) \\
+\midrule
+Normal (4+0) & 4 & 0.0 & 0 & 0 & 0 & 0.0121 \\
+Peak (6+2) & 8 & 57.0 & 171 & 0 & 0 & 0.1160 \\
+Severe (7+5) & 12 & 71.0 & 159 & 9 & 12 & 0.1160 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_exp01_exp02}
+  \caption{(a) EXP01 broad OI vs. strict $H$-rate across synthetic demand; (b) EXP02 controlled behavioral ablation across 12 trajectories (non-field).}
+  \label{fig:exp01_02}
+\end{figure}
+
+\subsection{EXP02: Overflow Detection Ablation}
+Using 12 controlled synthetic trajectories (6 waiting positives of 0.4--5.0~s; 6 negatives including 3--36~km/h pass-throughs, 0.3~s yield, outside-buffer stop, and in-box stop), Table~\ref{tab:exp02} and Fig.~\ref{fig:exp01_02}(b) compare four configurations. Position-only gating (Baseline A) yielded 66.7\% FPR. Adding velocity gating (Baseline B) reduced FPR to 0\% with the highest F1 (0.909) and lowest duration MAE (0.208~s). The default 0.5~s dwell (Proposed) kept 100\% precision but dropped recall to 0.667 (F1=0.800, MAE=0.408~s) by missing 0.8~s and 0.4~s stops; a 3.0~s dwell degraded recall to 0.333 (MAE=1.083~s). We report honestly that Proposed did not achieve the highest F1 on short synthetic stops; dwell trades recall for robustness against brief yields.
+
+\begin{table}[t]
+\centering
+\caption{EXP02 Controlled Behavioral Ablation (12 Synthetic Cases)}
+\label{tab:exp02}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Method & TP & FP & FN & P & R & F1 & MAE (s) \\
+\midrule
+Base A: Position only & 6 & 4 & 0 & .600 & 1.00 & .750 & 0.675 \\
+Base B: Pos + Speed & 5 & 0 & 1 & 1.00 & .833 & .909 & 0.208 \\
+Proposed: +Dwell 0.5 s & 4 & 0 & 2 & 1.00 & .667 & .800 & 0.408 \\
+Sens.: +Dwell 3.0 s & 2 & 0 & 4 & 1.00 & .333 & .500 & 1.083 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{EXP03 \& EXP04: Conflict Formulas and Domain Agent}
+In EXP03, all \textbf{11/11 (100\%)} analytical checks passed: car ($r=1.3$~m) and bus ($r=1.7$~m) approaching (1.0~s), moving away, lateral miss, parallel equal velocity, separated stationary, overlapping contact (0.0~s), observable PET departure (0.3~s), track-loss non-departure, same-class exclusion, and gap ($>0.6$~s) / non-monotonic timestamp exceptions. These verify mathematical correctness, not field accuracy.
+
+In EXP04, end-to-end FAISS retrieval hit top-1 accuracy on \textbf{5/5 in-domain queries} over the 5-entry local corpus (\texttt{R191}, \texttt{R174}, \texttt{R185}, \texttt{S99}, \texttt{G1})---a corpus-specific retrieval check, not a general legal compliance rate---and \textbf{5/5 rule scenarios} passed with 100\% citation traceability (including conservative advice when data are missing and blocking removal review under overflow). However, an out-of-domain Chinese query falsely matched \texttt{R185} due to single-character 1-gram overlap under threshold $d < 1.93$. Local Ollama was not running in this environment, so no ungrounded-LLM baseline was fabricated.
+
+\subsection{EXP05: Real-World Tainan Intersection Case Study}
+Historically, 11 public Tainan clips \cite{tainan_cctv} (16~min 39~s, 2,113 frames) yielded 505 retained IDs (88 motorcycles), including two 7-motorcycle frames with different in-box counts (Clip 03 at 44.375~s: 1 in-box; Clip 06 at 74.594~s: 0 in-box). Re-running \texttt{yolo11n.pt} + ByteTrack on CPU over full 90~s clips (Table~\ref{tab:exp05}, effective source frame rate 3.78--4.27~FPS, CPU inference throughput 49.1--68.8~FPS, total wall-clock time 5.58--7.03~s) exposed two real-world failure modes: (1) single-model \texttt{yolo11n.pt} severely under-detected distant motorcycles at $640\times 360$ (\texttt{Long\_03}: 1 ID; \texttt{Long\_11}: 4 IDs vs. \texttt{Long\_06} at $640\times 480$: 14 IDs); and (2) 0.78\%--4.42\% of frame intervals exceeded the 0.6~s reset gap (up to 1.281~s). To quantify real-world detection bounds without using AI outputs as ground truth, a human annotator (\texttt{wu}) completed blind labeling on 20 systematically sampled frames (10 each from \texttt{Long\_03} and \texttt{Long\_11}, 0 missing rows; \texttt{experiments/human\_gt\_pack/}). All 20/20 frames were marked uncertain signal phase (\texttt{U}) because signal heads lie outside the CCTV field of view; 8 frames contained one in-box motorcycle (7 in nighttime \texttt{Long\_03}, 1 in \texttt{Long\_11}) and 12 contained zero (0 outside-waiting or overflow events). Evaluated via \texttt{evaluate\_human\_gt.py}, single-model \texttt{yolo11n.pt} achieved in-box count MAE = 0.4000, 60.0\% presence accuracy, and TP = 0, FP = 0, FN = 8, TN = 12 (Precision mathematically undefined $0/0$, reported as 0.00 under \texttt{zero\_division=0}; Recall = 0.00; F1 = 0.00). Auditing all 8 FN frames at raw \texttt{conf} $\ge 0.05$ confirmed 0 ROI-exclusion errors and 0 score-changing alignment errors (a 1--3 frame VFR seek offset on 5 clips was verified to yield identical 0 in-box detections on exact sequential frames): 3 FNs were low-confidence motorcycles (\texttt{conf} = 0.0592--0.1120 below the 0.10/0.25 gate), 4 FNs detected only \texttt{person} (\texttt{conf} = 0.0639--0.2929) excluded by 4-class vehicle filtering, and 1 FN (\texttt{Long\_11\_f374}) produced zero detections at \texttt{conf} $\ge 0.05$ (environmental cause marked unresolved). Single-frame labels measure only frame-level occupancy/count and cannot validate cross-frame tracking, dwell duration, or TTC/PET field accuracy.
+
+\begin{table}[t]
+\centering
+\caption{EXP05 Re-run on 90 s Public Tainan CCTV Clips (\texttt{yolo11n.pt}, CPU)}
+\label{tab:exp05}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Clip & Res. & Frames & Max $\Delta t$ & $>0.6$~s & CPU (s) & IDs / Moto \\
+\midrule
+\texttt{Long\_03} & $640\times 360$ & 345 & 0.766 s & 1.74\% & 7.03 & 48 / 1 \\
+\texttt{Long\_06} & $640\times 480$ & 340 & 1.281 s & 4.42\% & 5.79 & 61 / 14 \\
+\texttt{Long\_11} & $640\times 360$ & 384 & 0.703 s & 0.78\% & 5.58 & 50 / 4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Limitations and Conclusion}
+\label{sec:conclusion}
+
+This paper presented a reproducible, rule-grounded traffic review agent for Taiwanese motorcycle waiting-box overflow. Controlled experiments confirm monotonic capacity sensitivity, clarify the dwell latency--precision trade-off, verify 11/11 conflict boundary cases, and validate traceable legal retrieval. Key limitations remain: (1) the Streamlit UI relies on an assumed 1~m short-edge scale rather than surveyed 4-point ground control points; (2) pedestrians are not detected; (3) engineering rules do not yet ingest surveyed lane widths; (4) single-model \texttt{yolo11n} achieved 0.00 in-box presence recall (MAE = 0.40, FN = 8/8: 3 low-confidence drops, 4 \texttt{person}-only class exclusions, 1 unresolved miss) on our 20-frame blind set and Chinese 1-grams can cause out-of-domain retrieval matches; and (5) single-frame human labels cannot validate cross-frame tracking, dwell duration, or TTC/PET field accuracy. Future work will expand multi-annotator sequence-level ground truthing, enable 4-point UI homography and pedestrian detection, refine 2--3 gram or semantic legal retrieval, and conduct blind traffic-engineer reviews. The system supports traceable pre-assessment and never claims autonomous decisions or crash reduction.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

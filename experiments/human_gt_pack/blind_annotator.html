@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>EXP05 盲測人工標註工具（20 幀）</title>
+<style>
+  body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background: #0f172a; color: #f1f5f9; }
+  header { background: #1e293b; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+  main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; padding: 20px 24px; max-width: 1360px; margin: auto; }
+  .panel { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+  img { width: 100%; border-radius: 8px; border: 1px solid #475569; background: #020617; }
+  label { display: block; margin-top: 12px; font-size: 14px; color: #cbd5e1; }
+  input, select { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+  .nav { background: #334155; color: #f8fafc; }
+  .primary { background: #0d9488; color: white; }
+  .note { font-size: 12.5px; color: #94a3b8; margin-top: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <div><strong>EXP05 盲測人工標註工具</strong>（僅顯示參考待轉框 W1，無任何 YOLO 預測）</div>
+  <div id="progress">載入中...</div>
+</header>
+<main>
+  <div class="panel">
+    <img id="preview" alt="待標註影格" />
+    <div id="meta" class="note"></div>
+  </div>
+  <div class="panel">
+    <label>標註員代號 (annotator_id)<input id="annotator" placeholder="例如：wu 或 lin" /></label>
+    <label>是否處於待轉停等時段 (gt_waiting_phase)
+      <select id="waiting"><option value="U">U — 單幀無法判讀</option><option value="1">1 — 是</option><option value="0">0 — 否</option></select>
+    </label>
+    <label>綠框 W1 內可見機車數 (gt_in_box_motorcycles)<input id="in_box" type="number" min="0" step="1" /></label>
+    <label>緊鄰 W1 外部緩衝區停等機車數 (gt_outside_waiting_motorcycles)<input id="outside" type="number" min="0" step="1" /></label>
+    <label>是否發生待轉區溢流 (gt_overflow_event)
+      <select id="overflow"><option value="0">0 — 否</option><option value="1">1 — 是</option></select>
+    </label>
+    <label>遮蔽／模糊／眩光備註 (occlusion_or_note)<input id="note" placeholder="選填" /></label>
+    <div class="btns">
+      <button class="nav" onclick="move(-1)">← 上一張</button>
+      <button class="nav" onclick="move(1)">下一張 →</button>
+      <button class="primary" onclick="exportCSV()">匯出 human_gt_completed.csv</button>
+    </div>
+    <p class="note">注意：本單幀標註僅用於評估框內機車計數 MAE 與佔用 Presence (P/R/F1)，不可用於驗證停等時間、MOTA 或 TTC/PET。</p>
+  </div>
+</main>
+<script>
+const SAMPLES = [
+  ["Tainan_Long_03_f010","Tainan_Long_03.mp4",10,2.875,"frames/Tainan_Long_03_f010_t2.88s.jpg"],
+  ["Tainan_Long_03_f046","Tainan_Long_03.mp4",46,11.656,"frames/Tainan_Long_03_f046_t11.66s.jpg"],
+  ["Tainan_Long_03_f082","Tainan_Long_03.mp4",82,21.593,"frames/Tainan_Long_03_f082_t21.59s.jpg"],
+  ["Tainan_Long_03_f118","Tainan_Long_03.mp4",118,30.75,"frames/Tainan_Long_03_f118_t30.75s.jpg"],
+  ["Tainan_Long_03_f154","Tainan_Long_03.mp4",154,39.453,"frames/Tainan_Long_03_f154_t39.45s.jpg"],
+  ["Tainan_Long_03_f190","Tainan_Long_03.mp4",190,48.468,"frames/Tainan_Long_03_f190_t48.47s.jpg"],
+  ["Tainan_Long_03_f226","Tainan_Long_03.mp4",226,57.89,"frames/Tainan_Long_03_f226_t57.89s.jpg"],
+  ["Tainan_Long_03_f262","Tainan_Long_03.mp4",262,68.375,"frames/Tainan_Long_03_f262_t68.38s.jpg"],
+  ["Tainan_Long_03_f298","Tainan_Long_03.mp4",298,78.468,"frames/Tainan_Long_03_f298_t78.47s.jpg"],
+  ["Tainan_Long_03_f335","Tainan_Long_03.mp4",335,87.531,"frames/Tainan_Long_03_f335_t87.53s.jpg"],
+  ["Tainan_Long_11_f010","Tainan_Long_11.mp4",10,2.609,"frames/Tainan_Long_11_f010_t2.61s.jpg"],
+  ["Tainan_Long_11_f050","Tainan_Long_11.mp4",50,11.625,"frames/Tainan_Long_11_f050_t11.62s.jpg"],
+  ["Tainan_Long_11_f090","Tainan_Long_11.mp4",90,22.156,"frames/Tainan_Long_11_f090_t22.16s.jpg"],
+  ["Tainan_Long_11_f131","Tainan_Long_11.mp4",131,32.766,"frames/Tainan_Long_11_f131_t32.77s.jpg"],
+  ["Tainan_Long_11_f171","Tainan_Long_11.mp4",171,41.516,"frames/Tainan_Long_11_f171_t41.52s.jpg"],
+  ["Tainan_Long_11_f212","Tainan_Long_11.mp4",212,50.891,"frames/Tainan_Long_11_f212_t50.89s.jpg"],
+  ["Tainan_Long_11_f252","Tainan_Long_11.mp4",252,59.75,"frames/Tainan_Long_11_f252_t59.75s.jpg"],
+  ["Tainan_Long_11_f293","Tainan_Long_11.mp4",293,68.641,"frames/Tainan_Long_11_f293_t68.64s.jpg"],
+  ["Tainan_Long_11_f333","Tainan_Long_11.mp4",333,78.172,"frames/Tainan_Long_11_f333_t78.17s.jpg"],
+  ["Tainan_Long_11_f374","Tainan_Long_11.mp4",374,87.656,"frames/Tainan_Long_11_f374_t87.66s.jpg"]
+];
+const state = SAMPLES.map(s => ({ sample_id:s[0], video_file:s[1], frame_index:s[2], time_s:s[3], image_file:s[4], annotator_id:"", gt_waiting_phase:"U", gt_in_box_motorcycles:"", gt_outside_waiting_motorcycles:"0", gt_overflow_event:"0", occlusion_or_note:"" }));
+let idx = 0;
+function saveCur() {
+  const r = state[idx];
+  const a = document.getElementById("annotator").value.trim();
+  if (a) state.forEach(x => { if (!x.annotator_id) x.annotator_id = a; });
+  r.annotator_id = a;
+  r.gt_waiting_phase = document.getElementById("waiting").value;
+  r.gt_in_box_motorcycles = document.getElementById("in_box").value;
+  r.gt_outside_waiting_motorcycles = document.getElementById("outside").value;
+  r.gt_overflow_event = document.getElementById("overflow").value;
+  r.occlusion_or_note = document.getElementById("note").value.trim();
+}
+function render() {
+  const r = state[idx];
+  document.getElementById("progress").textContent = `第 ${idx+1} / ${state.length} 幀（已填 ${state.filter(x=>x.gt_in_box_motorcycles!=="").length} 幀）`;
+  document.getElementById("preview").src = r.image_file;
+  document.getElementById("meta").textContent = `${r.sample_id} | ${r.video_file} | frame #${r.frame_index} | t = ${r.time_s} s`;
+  document.getElementById("annotator").value = r.annotator_id;
+  document.getElementById("waiting").value = r.gt_waiting_phase;
+  document.getElementById("in_box").value = r.gt_in_box_motorcycles;
+  document.getElementById("outside").value = r.gt_outside_waiting_motorcycles;
+  document.getElementById("overflow").value = r.gt_overflow_event;
+  document.getElementById("note").value = r.occlusion_or_note;
+}
+function move(d) { saveCur(); idx = Math.max(0, Math.min(state.length - 1, idx + d)); render(); }
+function exportCSV() {
+  saveCur();
+  const cols = ["sample_id","video_file","frame_index","time_s","image_file","annotator_id","gt_waiting_phase","gt_in_box_motorcycles","gt_outside_waiting_motorcycles","gt_overflow_event","occlusion_or_note"];
+  const esc = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const csv = "\uFEFF" + cols.join(",") + "\n" + state.map(r => cols.map(c => esc(r[c])).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "human_gt_completed.csv";
+  a.click();
+}
+render();
+</script>
+</body>
+</html>

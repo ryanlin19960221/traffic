@@ -1,0 +1,846 @@
+{
+  "alignment": {
+    "gt_rows": 20,
+    "pred_rows": 20,
+    "sample_id_exact_match": true,
+    "video_file_exact_match": true,
+    "frame_index_exact_match": true,
+    "time_s_max_abs_diff": 0.0
+  },
+  "roi_info": {
+    "Tainan_Long_03.mp4": {
+      "num_ref_boxes": 1,
+      "w1_polygon_px": [
+        [
+          520.0,
+          219.0
+        ],
+        [
+          579.0,
+          208.0
+        ],
+        [
+          608.0,
+          239.0
+        ],
+        [
+          540.0,
+          253.0
+        ]
+      ]
+    },
+    "Tainan_Long_11.mp4": {
+      "num_ref_boxes": 1,
+      "w1_polygon_px": [
+        [
+          520.0,
+          219.0
+        ],
+        [
+          579.0,
+          208.0
+        ],
+        [
+          608.0,
+          239.0
+        ],
+        [
+          540.0,
+          253.0
+        ]
+      ]
+    }
+  },
+  "fn_count": 8,
+  "fn_cases": [
+    {
+      "sample_id": "Tainan_Long_03_f118",
+      "video_file": "Tainan_Long_03.mp4",
+      "frame_index": 118,
+      "csv_time_s": 30.75,
+      "decoded_time_s": 30.75,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 1.16,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 0,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 25,
+      "raw_yolo_motos_in_frame_conf005": [],
+      "raw_yolo_any_class_touching_w1_conf005": [
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.2929,
+          "xyxy": [
+            581.8,
+            196.6,
+            605.3,
+            230.6
+          ],
+          "bottom_mid": [
+            593.5,
+            230.6
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 179.8
+        }
+      ],
+      "diagnosed_cause": "MISCLASSIFIED_OR_NON_MOTORCYCLE_IN_W1"
+    },
+    {
+      "sample_id": "Tainan_Long_03_f154",
+      "video_file": "Tainan_Long_03.mp4",
+      "frame_index": 154,
+      "csv_time_s": 39.453,
+      "decoded_time_s": 39.453,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 1.13,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 0,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 20,
+      "raw_yolo_motos_in_frame_conf005": [
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0679,
+          "xyxy": [
+            576.6,
+            195.0,
+            600.3,
+            230.4
+          ],
+          "bottom_mid": [
+            588.5,
+            230.4
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 287.9
+        }
+      ],
+      "raw_yolo_any_class_touching_w1_conf005": [
+        {
+          "cls_id": 7,
+          "cls_name": "truck",
+          "conf": 0.1906,
+          "xyxy": [
+            535.5,
+            9.6,
+            639.9,
+            252.1
+          ],
+          "bottom_mid": [
+            587.7,
+            252.1
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 2141.2
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0679,
+          "xyxy": [
+            576.6,
+            195.0,
+            600.3,
+            230.4
+          ],
+          "bottom_mid": [
+            588.5,
+            230.4
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 287.9
+        },
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.0639,
+          "xyxy": [
+            575.7,
+            193.8,
+            600.0,
+            227.3
+          ],
+          "bottom_mid": [
+            587.9,
+            227.3
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 236.9
+        }
+      ],
+      "diagnosed_cause": "LOW_CONFIDENCE_BELOW_THRESHOLD"
+    },
+    {
+      "sample_id": "Tainan_Long_03_f190",
+      "video_file": "Tainan_Long_03.mp4",
+      "frame_index": 190,
+      "csv_time_s": 48.468,
+      "decoded_time_s": 48.468,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 1.15,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 0,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 21,
+      "raw_yolo_motos_in_frame_conf005": [
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0564,
+          "xyxy": [
+            135.2,
+            117.1,
+            156.0,
+            141.8
+          ],
+          "bottom_mid": [
+            145.6,
+            141.8
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0557,
+          "xyxy": [
+            152.8,
+            103.1,
+            179.0,
+            129.3
+          ],
+          "bottom_mid": [
+            165.9,
+            129.3
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        }
+      ],
+      "raw_yolo_any_class_touching_w1_conf005": [
+        {
+          "cls_id": 8,
+          "cls_name": "boat",
+          "conf": 0.2172,
+          "xyxy": [
+            542.6,
+            6.0,
+            639.6,
+            209.4
+          ],
+          "bottom_mid": [
+            591.1,
+            209.4
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 6.2
+        },
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.0921,
+          "xyxy": [
+            588.4,
+            193.6,
+            601.1,
+            222.7
+          ],
+          "bottom_mid": [
+            594.8,
+            222.7
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 10.1
+        },
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.0663,
+          "xyxy": [
+            575.5,
+            195.1,
+            586.3,
+            223.7
+          ],
+          "bottom_mid": [
+            580.9,
+            223.7
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 139.9
+        },
+        {
+          "cls_id": 8,
+          "cls_name": "boat",
+          "conf": 0.0655,
+          "xyxy": [
+            507.1,
+            60.0,
+            639.4,
+            257.6
+          ],
+          "bottom_mid": [
+            573.2,
+            257.6
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 2370.0
+        },
+        {
+          "cls_id": 7,
+          "cls_name": "truck",
+          "conf": 0.0633,
+          "xyxy": [
+            535.6,
+            6.1,
+            639.8,
+            219.8
+          ],
+          "bottom_mid": [
+            587.7,
+            219.8
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 401.7
+        }
+      ],
+      "diagnosed_cause": "MISCLASSIFIED_OR_NON_MOTORCYCLE_IN_W1"
+    },
+    {
+      "sample_id": "Tainan_Long_03_f226",
+      "video_file": "Tainan_Long_03.mp4",
+      "frame_index": 226,
+      "csv_time_s": 57.89,
+      "decoded_time_s": 57.89,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 1.16,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 0,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 20,
+      "raw_yolo_motos_in_frame_conf005": [
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.1603,
+          "xyxy": [
+            390.6,
+            113.1,
+            409.1,
+            134.6
+          ],
+          "bottom_mid": [
+            399.9,
+            134.6
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.112,
+          "xyxy": [
+            576.8,
+            194.3,
+            600.7,
+            229.1
+          ],
+          "bottom_mid": [
+            588.8,
+            229.1
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 254.2
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0601,
+          "xyxy": [
+            460.8,
+            97.2,
+            480.8,
+            119.1
+          ],
+          "bottom_mid": [
+            470.8,
+            119.1
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        }
+      ],
+      "raw_yolo_any_class_touching_w1_conf005": [
+        {
+          "cls_id": 6,
+          "cls_name": "train",
+          "conf": 0.1376,
+          "xyxy": [
+            541.8,
+            9.4,
+            639.7,
+            210.3
+          ],
+          "bottom_mid": [
+            590.8,
+            210.3
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 16.7
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.112,
+          "xyxy": [
+            576.8,
+            194.3,
+            600.7,
+            229.1
+          ],
+          "bottom_mid": [
+            588.8,
+            229.1
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 254.2
+        }
+      ],
+      "diagnosed_cause": "LOW_CONFIDENCE_BELOW_THRESHOLD"
+    },
+    {
+      "sample_id": "Tainan_Long_03_f262",
+      "video_file": "Tainan_Long_03.mp4",
+      "frame_index": 262,
+      "csv_time_s": 68.375,
+      "decoded_time_s": 68.375,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 1.11,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 0,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 26,
+      "raw_yolo_motos_in_frame_conf005": [
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.1042,
+          "xyxy": [
+            0.1,
+            174.0,
+            18.2,
+            200.4
+          ],
+          "bottom_mid": [
+            9.2,
+            200.4
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0592,
+          "xyxy": [
+            576.6,
+            193.8,
+            599.4,
+            231.8
+          ],
+          "bottom_mid": [
+            588.0,
+            231.8
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 319.7
+        }
+      ],
+      "raw_yolo_any_class_touching_w1_conf005": [
+        {
+          "cls_id": 7,
+          "cls_name": "truck",
+          "conf": 0.1493,
+          "xyxy": [
+            532.6,
+            6.1,
+            639.9,
+            222.3
+          ],
+          "bottom_mid": [
+            586.2,
+            222.3
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 558.5
+        },
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.0937,
+          "xyxy": [
+            583.0,
+            193.0,
+            600.4,
+            227.8
+          ],
+          "bottom_mid": [
+            591.7,
+            227.8
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 112.7
+        },
+        {
+          "cls_id": 8,
+          "cls_name": "boat",
+          "conf": 0.0726,
+          "xyxy": [
+            527.0,
+            8.3,
+            639.5,
+            243.4
+          ],
+          "bottom_mid": [
+            583.2,
+            243.4
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 2072.9
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0592,
+          "xyxy": [
+            576.6,
+            193.8,
+            599.4,
+            231.8
+          ],
+          "bottom_mid": [
+            588.0,
+            231.8
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 319.7
+        }
+      ],
+      "diagnosed_cause": "LOW_CONFIDENCE_BELOW_THRESHOLD"
+    },
+    {
+      "sample_id": "Tainan_Long_03_f298",
+      "video_file": "Tainan_Long_03.mp4",
+      "frame_index": 298,
+      "csv_time_s": 78.468,
+      "decoded_time_s": 78.468,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 2.12,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 0,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 18,
+      "raw_yolo_motos_in_frame_conf005": [],
+      "raw_yolo_any_class_touching_w1_conf005": [
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.1112,
+          "xyxy": [
+            576.4,
+            192.8,
+            599.7,
+            226.6
+          ],
+          "bottom_mid": [
+            588.0,
+            226.6
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 209.5
+        },
+        {
+          "cls_id": 8,
+          "cls_name": "boat",
+          "conf": 0.0587,
+          "xyxy": [
+            516.0,
+            122.7,
+            637.7,
+            253.3
+          ],
+          "bottom_mid": [
+            576.9,
+            253.3
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 2370.0
+        },
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.0585,
+          "xyxy": [
+            586.5,
+            206.6,
+            600.0,
+            228.5
+          ],
+          "bottom_mid": [
+            593.2,
+            228.5
+          ],
+          "bottom_in_w1": true,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 72.9
+        },
+        {
+          "cls_id": 0,
+          "cls_name": "person",
+          "conf": 0.0522,
+          "xyxy": [
+            591.3,
+            193.6,
+            600.6,
+            224.2
+          ],
+          "bottom_mid": [
+            596.0,
+            224.2
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 4.4
+        }
+      ],
+      "diagnosed_cause": "MISCLASSIFIED_OR_NON_MOTORCYCLE_IN_W1"
+    },
+    {
+      "sample_id": "Tainan_Long_03_f335",
+      "video_file": "Tainan_Long_03.mp4",
+      "frame_index": 335,
+      "csv_time_s": 87.531,
+      "decoded_time_s": 87.531,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 5.05,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 1,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 18,
+      "raw_yolo_motos_in_frame_conf005": [
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.316,
+          "xyxy": [
+            537.1,
+            150.0,
+            554.9,
+            179.0
+          ],
+          "bottom_mid": [
+            546.0,
+            179.0
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.1538,
+          "xyxy": [
+            193.0,
+            100.8,
+            207.5,
+            124.5
+          ],
+          "bottom_mid": [
+            200.2,
+            124.5
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.1406,
+          "xyxy": [
+            200.7,
+            159.0,
+            212.5,
+            180.7
+          ],
+          "bottom_mid": [
+            206.6,
+            180.7
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        }
+      ],
+      "raw_yolo_any_class_touching_w1_conf005": [
+        {
+          "cls_id": 7,
+          "cls_name": "truck",
+          "conf": 0.0677,
+          "xyxy": [
+            541.2,
+            8.1,
+            640.0,
+            251.6
+          ],
+          "bottom_mid": [
+            590.6,
+            251.6
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": true,
+          "w1_inter_px2": 1944.2
+        }
+      ],
+      "diagnosed_cause": "MISCLASSIFIED_OR_NON_MOTORCYCLE_IN_W1"
+    },
+    {
+      "sample_id": "Tainan_Long_11_f374",
+      "video_file": "Tainan_Long_11.mp4",
+      "frame_index": 374,
+      "csv_time_s": 87.656,
+      "decoded_time_s": 87.656,
+      "time_diff_s": 0.0,
+      "saved_jpg_vs_decoded_mae": 6.39,
+      "gt_in_box_motorcycles": 1,
+      "sys_pred_total_motos_ref": 0,
+      "sys_pred_in_box_motos_ref": 0,
+      "raw_yolo_total_dets_conf005": 22,
+      "raw_yolo_motos_in_frame_conf005": [
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0986,
+          "xyxy": [
+            538.2,
+            147.6,
+            553.8,
+            181.6
+          ],
+          "bottom_mid": [
+            546.0,
+            181.6
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.088,
+          "xyxy": [
+            507.6,
+            97.4,
+            531.5,
+            124.0
+          ],
+          "bottom_mid": [
+            519.5,
+            124.0
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0629,
+          "xyxy": [
+            507.7,
+            110.7,
+            518.4,
+            125.7
+          ],
+          "bottom_mid": [
+            513.0,
+            125.7
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0613,
+          "xyxy": [
+            0.1,
+            154.4,
+            35.9,
+            200.5
+          ],
+          "bottom_mid": [
+            18.0,
+            200.5
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        },
+        {
+          "cls_id": 3,
+          "cls_name": "motorcycle",
+          "conf": 0.0583,
+          "xyxy": [
+            0.0,
+            164.7,
+            21.6,
+            203.0
+          ],
+          "bottom_mid": [
+            10.8,
+            203.0
+          ],
+          "bottom_in_w1": false,
+          "bbox_intersects_w1": false,
+          "w1_inter_px2": 0.0
+        }
+      ],
+      "raw_yolo_any_class_touching_w1_conf005": [],
+      "diagnosed_cause": "MODEL_MISS_NO_DETECTION_IN_W1_EVEN_AT_CONF_0.05"
+    }
+  ]
+}

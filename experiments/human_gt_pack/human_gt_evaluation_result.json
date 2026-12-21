@@ -1,0 +1,12 @@
+{
+  "evaluated_frames": 20,
+  "in_box_count_mae": 0.4,
+  "in_box_presence_tp": 0,
+  "in_box_presence_fp": 0,
+  "in_box_presence_fn": 8,
+  "in_box_presence_tn": 12,
+  "in_box_presence_precision": 0.0,
+  "in_box_presence_recall": 0.0,
+  "in_box_presence_f1": 0.0,
+  "note": "Frame-level occupancy & count evaluation only (no bbox/track-ID GT -> mAP/MOTA not reported)."
+}

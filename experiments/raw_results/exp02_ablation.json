@@ -1,0 +1,57 @@
+{
+  "methods": [
+    {
+      "method_id": "Baseline_A_PositionOnly",
+      "label": "Baseline A: Position Only",
+      "tp": 6,
+      "fp": 4,
+      "fn": 0,
+      "tn": 2,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75,
+      "fpr": 0.6667,
+      "duration_mae_s": 0.675
+    },
+    {
+      "method_id": "Baseline_B_PosSpeed",
+      "label": "Baseline B: Position + Speed (<2 km/h)",
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "tn": 6,
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091,
+      "fpr": 0.0,
+      "duration_mae_s": 0.208
+    },
+    {
+      "method_id": "Proposed_PosSpeedDwell0.5s",
+      "label": "Proposed: Pos + Speed + Dwell (0.5 s)",
+      "tp": 4,
+      "fp": 0,
+      "fn": 2,
+      "tn": 6,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8,
+      "fpr": 0.0,
+      "duration_mae_s": 0.408
+    },
+    {
+      "method_id": "Sensitivity_Dwell3.0s",
+      "label": "Sensitivity: Pos + Speed + Dwell (3.0 s)",
+      "tp": 2,
+      "fp": 0,
+      "fn": 4,
+      "tn": 6,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "fpr": 0.0,
+      "duration_mae_s": 1.083
+    }
+  ],
+  "case_count": 12
+}

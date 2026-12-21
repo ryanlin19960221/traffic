@@ -1,0 +1,150 @@
+{
+  "corpus_count": 5,
+  "ollama_available": false,
+  "retrieval_passed": 5,
+  "retrieval_total": 6,
+  "retrieval": [
+    {
+      "query_id": "Q1",
+      "query": "機慢車左轉待轉區線 溢流",
+      "expected": "R191",
+      "actual": "R191",
+      "returned": [
+        "R191",
+        "S99"
+      ],
+      "passed": true
+    },
+    {
+      "query_id": "Q2",
+      "query": "車種專用車道標線 公車 機車",
+      "expected": "R174",
+      "actual": "R174",
+      "returned": [
+        "R174",
+        "S99",
+        "G1",
+        "R191"
+      ],
+      "passed": true
+    },
+    {
+      "query_id": "Q3",
+      "query": "枕木紋行人穿越道線 行人庇護島",
+      "expected": "R185",
+      "actual": "R185",
+      "returned": [
+        "R185",
+        "G1",
+        "R191"
+      ],
+      "passed": true
+    },
+    {
+      "query_id": "Q4",
+      "query": "機車行駛及轉彎 兩段式左轉",
+      "expected": "S99",
+      "actual": "S99",
+      "returned": [
+        "S99",
+        "R191",
+        "G1"
+      ],
+      "passed": true
+    },
+    {
+      "query_id": "Q5",
+      "query": "都市人本交通規劃設計 車道瘦身 偏心左轉",
+      "expected": "G1",
+      "actual": "G1",
+      "returned": [
+        "G1",
+        "S99",
+        "R174"
+      ],
+      "passed": true
+    },
+    {
+      "query_id": "Q6_OOD",
+      "query": "zyxw987 量子力學料理食譜",
+      "expected": null,
+      "actual": "R185",
+      "returned": [
+        "R185"
+      ],
+      "passed": false
+    }
+  ],
+  "rules_passed": 5,
+  "rules_total": 5,
+  "rules": [
+    {
+      "scenario_id": "S1_overflow",
+      "stages": [
+        "保留並調整",
+        "降低交會衝突",
+        "待轉框畫法"
+      ],
+      "cited": [
+        "R191",
+        "G1",
+        "G1",
+        "R191"
+      ],
+      "valid_citations": true,
+      "passed": true
+    },
+    {
+      "scenario_id": "S2_at_cap",
+      "stages": [
+        "保留容量",
+        "待轉框畫法"
+      ],
+      "cited": [
+        "R191",
+        "R191"
+      ],
+      "valid_citations": true,
+      "passed": true
+    },
+    {
+      "scenario_id": "S3_missing",
+      "stages": [
+        "保留現有動線"
+      ],
+      "cited": [],
+      "valid_citations": true,
+      "passed": true
+    },
+    {
+      "scenario_id": "S4_multi_box",
+      "stages": [
+        "移位",
+        "保留",
+        "檢討",
+        "暫留",
+        "待轉框畫法"
+      ],
+      "cited": [
+        "R191",
+        "R191",
+        "R191",
+        "R191",
+        "R191"
+      ],
+      "valid_citations": true,
+      "passed": true
+    },
+    {
+      "scenario_id": "S5_conflict",
+      "stages": [
+        "降低交會衝突"
+      ],
+      "cited": [
+        "G1"
+      ],
+      "valid_citations": true,
+      "passed": true
+    }
+  ]
+}
